@@ -171,14 +171,27 @@
       '<div class="footer-inner">' +
         '<div class="footer-brand">' +
           '<p class="footer-name">CheckMyPay <span class="brand-pa">PA</span></p>' +
-          '<p data-i18n="footer.tagline"></p>' +
-        '</div>' +
-        '<nav data-i18n-attr="aria-label:footer.navLabel"><ul class="footer-nav">' + navLinks(null) + '</ul></nav>' +
-        '<div class="footer-notes">' +
-          '<p class="footer-privacy"><span class="lock" aria-hidden="true"></span><span data-i18n="footer.privacy"></span></p>' +
-          '<p data-i18n="footer.notLegal"></p>' +
+          '<p class="footer-contacts-h" data-i18n="footer.contactsH"></p>' +
+          '<ul class="footer-contacts" id="footer-contacts"></ul>' +
+          '<p class="footer-made" data-i18n="footer.made"></p>' +
         '</div>' +
       '</div>';
+  }
+
+  // Footer contacts: only Get help entries a person has confirmed (they have a
+  // "checked" date in resources.js). Phone numbers are tap-to-call.
+  function fillFooterContacts() {
+    var list = document.getElementById('footer-contacts');
+    if (!list || !window.RESOURCES) return;
+    list.innerHTML = window.RESOURCES.items.filter(function (item) {
+      return item.checked;
+    }).map(function (item) {
+      var link = item.phone
+        ? '<a href="tel:' + esc(item.phone.replace(/[^0-9+]/g, '')) + '">' + esc(item.phone) + '</a>'
+        : '<a href="' + esc(item.url) + '" target="_blank" rel="noopener">' + esc(t('help.visit')) +
+          '<span class="sr-only"> ' + esc(t('common.newTab')) + '</span></a>';
+      return '<li><span class="footer-contact-name">' + esc(item.name[lang] || item.name.en) + '</span>' + link + '</li>';
+    }).join('');
   }
 
   var STAT_SOURCES = [
@@ -200,10 +213,8 @@
       }).join('');
       el.innerHTML =
         '<div class="container">' +
-          '<p class="eyebrow eyebrow-gold" data-i18n="stats.eyebrow"></p>' +
           '<h2 class="stats-heading" id="stats-h" data-i18n="stats.heading"></h2>' +
           '<ul class="stats-list">' + items + '</ul>' +
-          '<p class="stats-note" data-i18n="stats.note"></p>' +
         '</div>';
     });
 
@@ -211,8 +222,8 @@
       el.innerHTML =
         '<div class="container cta-inner">' +
           '<div>' +
-            '<h2 class="cta-title" data-i18n="cta.title"></h2>' +
-            '<p class="cta-body" data-i18n="cta.body"></p>' +
+            '<h2 class="cta-label" data-i18n="home.why.h2"></h2>' +
+            '<p class="cta-note" data-i18n="home.why.body"></p>' +
           '</div>' +
           '<a class="btn btn-dark btn-xl" href="check.html" data-i18n="cta.button"></a>' +
         '</div>';
@@ -277,6 +288,7 @@
     url.searchParams.set('lang', lang);
     history.replaceState(null, '', url);
     applyText();
+    fillFooterContacts();
     listeners.forEach(function (fn) { fn(lang); });
   }
 
@@ -288,6 +300,50 @@
     buildFooter();
     buildBlocks();
     applyText();
+    fillFooterContacts();
+    startReveal();
+  }
+
+  // Sections rise in when they scroll into view. Skipped for people who ask
+  // for less motion, and for old browsers without IntersectionObserver.
+  function startReveal() {
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm || !('IntersectionObserver' in window)) return;
+    var groups = [
+      '.section .section-title', '.section .section-lead', '.example-copy', '.example-math',
+      '.split .text-link', '.forms-list li', '.stats-heading', '.stat', '.cta-band .container > *',
+      '.page-hero .container > *', '.definition', '.form-card', '.resource-card', '.faq-item'
+    ];
+    var items = document.querySelectorAll(groups.join(','));
+    if (!items.length) return;
+    document.documentElement.classList.add('js-motion');
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var el = e.target;
+        el.classList.add('is-in');
+        seen.unobserve(el);
+        // Once it has arrived, drop the classes so hover effects work normally again.
+        el.addEventListener('transitionend', function done(ev) {
+          if (ev.target !== el || ev.propertyName !== 'transform') return;
+          el.removeEventListener('transitionend', done);
+          el.classList.remove('reveal', 'reveal-left', 'reveal-right', 'is-in');
+          el.style.removeProperty('--delay');
+        });
+      });
+    }, { rootMargin: '0px 0px -40px 0px' });
+    // Which way things slide in: text from the left, what sits beside it from the right.
+    var fromLeft = '.example-copy, .split .section-title, .split .section-lead, .split .text-link, .cta-band .container > :first-child, .page-hero .container > *, .definition';
+    var fromRight = '.example-math, .forms-list li, .cta-band .container > :last-child';
+    items.forEach(function (el) {
+      if (el.matches(fromLeft)) el.classList.add('reveal-left');
+      else if (el.matches(fromRight)) el.classList.add('reveal-right');
+      // Things side by side (like the three numbers) come in one after another.
+      var i = Array.prototype.indexOf.call(el.parentNode.children, el);
+      el.style.setProperty('--delay', Math.min(i, 4) * 0.09 + 's');
+      el.classList.add('reveal');
+      seen.observe(el);
+    });
   }
 
   window.Layout = {

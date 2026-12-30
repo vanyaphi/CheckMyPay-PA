@@ -16,13 +16,8 @@
   <header class="site-header" id="site-header"></header>
 
   <main id="main" tabindex="-1">
-    <section class="calc-hero">
-      <div class="container calc-hero-inner">
-        <h1 class="page-title" data-i18n="check.h1"></h1>
-        <p class="page-lead" data-i18n="check.lead"></p>
-        <p class="calc-private"><span class="lock" aria-hidden="true"></span><span data-i18n="check.private"></span></p>
-      </div>
-    </section>
+    <!-- The page title is kept for screen readers; there is no visible banner -->
+    <h1 class="sr-only" data-i18n="check.h1"></h1>
 
     <div class="container calc-layout">
       <!-- Progress through the three steps -->
@@ -32,6 +27,7 @@
           <li data-step="1"><span class="stepper-num" aria-hidden="true">1</span><span data-i18n="step.1"></span></li>
           <li data-step="2"><span class="stepper-num" aria-hidden="true">2</span><span data-i18n="step.2"></span></li>
           <li data-step="3"><span class="stepper-num" aria-hidden="true">3</span><span data-i18n="step.3"></span></li>
+          <li data-step="4"><span class="stepper-num" aria-hidden="true">4</span><span data-i18n="step.4"></span></li>
         </ol>
       </nav>
 
@@ -178,6 +174,69 @@
                 <p class="field-hint" id="shift-weeks-hint"></p>
                 <div id="shift-week-list"></div>
               </div>
+            </div>
+
+            <div class="step-actions">
+              <button type="button" class="btn btn-ghost btn-lg" data-action="back" data-i18n="btn.back"></button>
+              <button type="button" class="btn btn-gold btn-lg" data-action="next" data-i18n="btn.next"></button>
+            </div>
+          </div>
+
+          <!-- ============================== STEP 4: a few more questions
+               Each "yes" opens a box for minutes or dollars per week. -->
+          <div class="step" id="step-4" data-step="4" hidden>
+            <h2 class="step-title" tabindex="-1" data-i18n="step.4"></h2>
+            <p class="field-hint step-lead" data-i18n="s4.lead"></p>
+
+            <fieldset class="field-set" id="fs-breaks">
+              <legend data-i18n="s4.breaks.legend"></legend>
+              <div class="tiles tiles-2">
+                <div class="tile"><input class="tile-input" type="radio" name="breaks" id="breaks-yes" value="yes"><label for="breaks-yes" data-i18n="common.yes"></label></div>
+                <div class="tile"><input class="tile-input" type="radio" name="breaks" id="breaks-no" value="no"><label for="breaks-no" data-i18n="common.no"></label></div>
+              </div>
+              <p class="field-error" id="err-breaks"></p>
+              <div class="field follow-up" id="field-breaksMin" hidden>
+                <label for="breaksMin" data-i18n="s4.minutes"></label>
+                <div class="plain-input"><input id="breaksMin" type="text" inputmode="decimal" autocomplete="off" aria-describedby="breaksMin-err"></div>
+                <p class="field-error" id="breaksMin-err"></p>
+              </div>
+            </fieldset>
+            <fieldset class="field-set" id="fs-offclock">
+              <legend data-i18n="s4.offclock.legend"></legend>
+              <p class="field-hint" data-i18n="s4.offclockHint"></p>
+              <div class="tiles tiles-2">
+                <div class="tile"><input class="tile-input" type="radio" name="offclock" id="offclock-yes" value="yes"><label for="offclock-yes" data-i18n="common.yes"></label></div>
+                <div class="tile"><input class="tile-input" type="radio" name="offclock" id="offclock-no" value="no"><label for="offclock-no" data-i18n="common.no"></label></div>
+              </div>
+              <p class="field-error" id="err-offclock"></p>
+              <div class="field follow-up" id="field-offclockMin" hidden>
+                <label for="offclockMin" data-i18n="s4.minutes"></label>
+                <div class="plain-input"><input id="offclockMin" type="text" inputmode="decimal" autocomplete="off" aria-describedby="offclockMin-err"></div>
+                <p class="field-error" id="offclockMin-err"></p>
+              </div>
+            </fieldset>
+            <fieldset class="field-set" id="fs-deduct">
+              <legend data-i18n="s4.deduct.legend"></legend>
+              <div class="tiles tiles-2">
+                <div class="tile"><input class="tile-input" type="radio" name="deduct" id="deduct-yes" value="yes"><label for="deduct-yes" data-i18n="common.yes"></label></div>
+                <div class="tile"><input class="tile-input" type="radio" name="deduct" id="deduct-no" value="no"><label for="deduct-no" data-i18n="common.no"></label></div>
+              </div>
+              <p class="field-error" id="err-deduct"></p>
+              <div class="field follow-up" id="field-deductAmt" hidden>
+                <label for="deductAmt" data-i18n="s4.amount"></label>
+                <div class="money-input"><span aria-hidden="true">$</span><input id="deductAmt" type="text" inputmode="decimal" autocomplete="off" aria-describedby="deductAmt-err"></div>
+                <p class="field-error" id="deductAmt-err"></p>
+              </div>
+            </fieldset>
+            <div id="tipshare-wrap" hidden>
+            <fieldset class="field-set" id="fs-tipshare">
+              <legend data-i18n="s4.tipshare.legend"></legend>
+              <div class="tiles tiles-2">
+                <div class="tile"><input class="tile-input" type="radio" name="tipshare" id="tipshare-yes" value="yes"><label for="tipshare-yes" data-i18n="common.yes"></label></div>
+                <div class="tile"><input class="tile-input" type="radio" name="tipshare" id="tipshare-no" value="no"><label for="tipshare-no" data-i18n="common.no"></label></div>
+              </div>
+              <p class="field-error" id="err-tipshare"></p>
+            </fieldset>
             </div>
 
             <div class="step-actions">

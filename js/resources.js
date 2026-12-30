@@ -69,7 +69,7 @@
         group: 'legal',
         name: { en: 'PALawHelp.org', es: 'PALawHelp.org' },
         description: {
-          en: 'Free legal information for Pennsylvanians, with a directory to help you find a legal aid office near you.',
+          en: 'Free legal information for Pennsylvanians, plus a directory to help you find a legal aid office near you.',
           es: 'Información legal gratuita para personas en Pensilvania, con un directorio para encontrar una oficina de ayuda legal cerca de usted.'
         },
         url: 'https://www.palawhelp.org/',
@@ -79,7 +79,7 @@
         group: 'legal',
         name: { en: 'Pennsylvania Legal Aid Network', es: 'Pennsylvania Legal Aid Network (Red de Ayuda Legal de Pensilvania)' },
         description: {
-          en: 'A network of nonprofit legal aid offices that give free civil legal help to Pennsylvanians with low incomes.',
+          en: 'A network of nonprofit legal aid offices that provide free civil legal help to low-income Pennsylvanians.',
           es: 'Una red de oficinas de ayuda legal sin fines de lucro que dan ayuda legal civil gratuita a personas de bajos ingresos en Pensilvania.'
         },
         url: 'https://palegalaid.net/',
@@ -92,7 +92,7 @@
         group: 'legal',
         name: { en: 'Justice at Work PA', es: 'Justice at Work PA' },
         description: {
-          en: 'Free legal help for low-wage workers across Pennsylvania with unpaid wages and other problems at work. Intake staff speak English and Spanish.',
+          en: 'Free legal help for low-wage workers across Pennsylvania with unpaid wages and other work problems. Intake staff speak English and Spanish.',
           es: 'Ayuda legal gratuita para trabajadores de bajos salarios en toda Pensilvania, con salarios no pagados y otros problemas en el trabajo. El personal de admisión habla inglés y español.'
         },
         details: {
@@ -129,6 +129,38 @@
         url: 'https://www.getapittsburghlawyer.com/',
         checked: null
       },
+      // Added 2026-12-29. Details were copied from each group's own website
+      // that day. VERIFY BEFORE LAUNCH: call each number, then set `checked`.
+      {
+        group: 'legal',
+        name: { en: 'Community Legal Services of Philadelphia', es: 'Community Legal Services of Philadelphia (Servicios Legales Comunitarios)' },
+        description: {
+          en: 'Free legal help with wage claims, unpaid overtime, illegal deductions, and being wrongly treated as a contractor. For Philadelphia residents with low incomes.',
+          es: 'Ayuda legal gratuita con reclamos de salario, horas extra no pagadas, descuentos ilegales y ser tratado por error como contratista. Para residentes de Filadelfia de bajos ingresos.'
+        },
+        details: {
+          en: ['Center City: 123 S. Broad Street, Suite 400, Philadelphia, PA 19109', 'North Philadelphia: 1410 W. Erie Avenue, Philadelphia, PA 19140 (215-227-2400)'],
+          es: ['Center City: 123 S. Broad Street, Suite 400, Philadelphia, PA 19109', 'Norte de Filadelfia: 1410 W. Erie Avenue, Philadelphia, PA 19140 (215-227-2400)']
+        },
+        phone: '215-981-3700',
+        url: 'https://clsphila.org/services/employment/',
+        checked: null
+      },
+      {
+        group: 'legal',
+        name: { en: 'Community Justice Project', es: 'Community Justice Project (Proyecto de Justicia Comunitaria)' },
+        description: {
+          en: 'Free lawyers for people with low incomes across Pennsylvania. They bring group lawsuits for workers who weren’t paid minimum wage, overtime, or time before and after shifts.',
+          es: 'Abogados gratuitos para personas de bajos ingresos en toda Pensilvania. Presentan demandas colectivas para trabajadores a quienes no se les pagó el salario mínimo, las horas extra o el tiempo antes y después de sus turnos.'
+        },
+        details: {
+          en: ['Harrisburg: 118 Locust Street, Harrisburg, PA 17101', 'Also has offices in Pittsburgh (412-434-6002), Reading (610-370-7459), Hazleton (570-501-3356), and Scranton (570-354-2741)'],
+          es: ['Harrisburg: 118 Locust Street, Harrisburg, PA 17101', 'También tiene oficinas en Pittsburgh (412-434-6002), Reading (610-370-7459), Hazleton (570-501-3356) y Scranton (570-354-2741)']
+        },
+        phone: '717-710-3834',
+        url: 'https://www.communityjusticeproject.org/what-we-do/employment/',
+        checked: null
+      },
       {
         group: 'centers',
         name: { en: 'Casa San José', es: 'Casa San José' },
@@ -142,6 +174,21 @@
         },
         phone: '412-343-3111',
         url: 'https://casasanjose.org/',
+        checked: null
+      },
+
+      {
+        group: 'centers',
+        name: { en: 'Make the Road Pennsylvania', es: 'Make the Road Pennsylvania' },
+        description: {
+          en: 'A member-led group that organizes Latino, Black, immigrant, and working-class families in Allentown, Reading, and Philadelphia. Much of their information is in Spanish.',
+          es: 'Un grupo dirigido por sus miembros que organiza a familias latinas, negras, inmigrantes y trabajadoras en Allentown, Reading y Filadelfia. Gran parte de su información está en español.'
+        },
+        details: {
+          en: ['Allentown: 144 N. 7th Street, Allentown, PA 18101', 'Email: hola@maketheroadpa.org'],
+          es: ['Allentown: 144 N. 7th Street, Allentown, PA 18101', 'Correo: hola@maketheroadpa.org']
+        },
+        url: 'https://www.maketheroadpa.org/',
         checked: null
       },
 

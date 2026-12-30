@@ -66,7 +66,7 @@ The tests cover all the worked examples from the spec, the required split-week o
 
 - **Words:** change them in `js/i18n.js`. Keep the same key in both `en` and `es`. Words in `{braces}` are filled in automatically (for example `{min}` becomes $7.25 from `rules.js`), so leave them in.
 - **Legal numbers:** change them only in `js/rules.js`, and update `verifiedDate`. The About page's "last checked" date comes from `minimumWage.verifiedDate`.
-- **Help organizations:** copy an entry in `js/resources.js`. There is a commented template for Pittsburgh groups. A group with no entries is hidden, which is why "Worker centers" doesn't appear yet.
+- **Help organizations:** copy an entry in `js/resources.js`. There is a commented template below the Pittsburgh groups. A group with no entries is hidden.
 - **Retaliation and immigration wording:** when you have the U.S. Department of Labor's exact wording, add it as `faq.a13` / `faq.a14` in both languages in `i18n.js` (the page shows an answer automatically when the key exists), and replace `next.retal.b` for the result page. Search `check.js` for `TODO` to find the spot.
 
 ## Verification flags (VERIFY)
@@ -82,7 +82,7 @@ The tests cover all the worked examples from the spec, the required split-week o
 | Pennsylvania Legal Aid Network (palegalaid.net) | `resources.js` | **VERIFY BEFORE LAUNCH.** Shown with no checked date. The description was written for this site. |
 | FAQ links for questions 12–16 and 17–22 | `i18n.js` → `FAQ` | **VERIFY LINKS.** These point to general agency pages that may not answer the question directly. Question 22's link (`dli.pa.gov/...`) now redirects to `pa.gov/.../pennsylvania-s-minimum-wage-act`. It still works, but you may want to update it. |
 | Spanish translations | `i18n.js` → `es`, `resources.js` | **VERIFY.** For review by a fluent speaker. |
-| Local Pittsburgh resources | `resources.js` | **VERIFY.** Not added yet. Use the template. |
+| Local Pittsburgh resources | `resources.js` | **VERIFY BEFORE LAUNCH.** Justice at Work PA, Neighborhood Legal Services, the ACBA Lawyer Referral Service, and Casa San José were added 2026-10-24 from their own websites (Casa San José's site blocks automated checks, so its phone and address came from news and directory listings). Call each number, then set `checked`. |
 | `verifiedDate` values | `rules.js`, `resources.js` | Set to 2026-10-21 for the items you listed as verified. Change them to your real check dates. |
 
 Link check notes (2026-10-21): pa.gov, worker.gov, Cornell, palegalaid.net, and the PA Code page loaded. dol.gov and epi.org block automated checks (403) and Northwestern returned 503, so open those by hand. The original PA minimum wage URL used in development was replaced with the current pa.gov page.
@@ -93,7 +93,7 @@ Link check notes (2026-10-21): pa.gov, worker.gov, Cornell, palegalaid.net, and 
 - [ ] Resolve every VERIFY row above, then update `verifiedDate` values
 - [ ] Click every link on About, Get help, and the FAQ
 - [ ] Have a fluent Spanish speaker review `es` in `i18n.js` and the Spanish in `resources.js`
-- [ ] Add local Pittsburgh legal aid and worker centers
+- [ ] Call each Pittsburgh group to confirm its details, then set `checked` in `resources.js`
 - [ ] Paste the DOL's exact retaliation/immigration wording, if you have it
 - [ ] Run `node --test` and confirm everything passes
 - [ ] Try the site on a real iPhone (Safari) and on a laptop in Chrome, Firefox, Safari, and Edge

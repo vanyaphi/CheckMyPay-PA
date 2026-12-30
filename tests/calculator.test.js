@@ -204,3 +204,34 @@ test('toNumber reads money the way people type it', () => {
   assert.equal(C.toNumber('   '), null);
   assert.ok(Number.isNaN(C.toNumber('abc')));
 });
+
+// ------------------------------------------------ Step 4: a few more questions
+
+test('unpaid break or off-the-clock minutes are added to every week', () => {
+  const r = C.calculate(pa({ payType: 'hourly', rate: 10 }, [{ hours: 40, paid: 400 }], { addMinutes: 150 }));
+  assert.equal(r.weeks[0].hours, 42.5);
+  assert.equal(r.total, 37.5); // 2.5 overtime hours at $15
+});
+
+test('a deduction counts only when it pushes pay below minimum wage', () => {
+  const low = C.calculate(pa({ payType: 'hourly', rate: 8 }, [{ hours: 40, paid: 320 }], { deduction: 50 }));
+  assert.equal(low.total, 20); // kept $270, minimum is $290
+  const fine = C.calculate(pa({ payType: 'hourly', rate: 12 }, [{ hours: 40, paid: 480 }], { deduction: 20 }));
+  assert.equal(fine.status, 'looksRight'); // kept $460, still above $290
+});
+
+test('a deduction from a tipped cash wage counts against the cash wage owed', () => {
+  const r = C.calculate(pa({ payType: 'tipped', rate: 2.83 }, [{ hours: 30, paid: 84.9, tips: 300 }], { deduction: 10 }));
+  assert.equal(r.total, 10);
+});
+
+test('managers or owners taking tips adds a warning', () => {
+  const r = C.calculate(pa({ payType: 'tipped', rate: 2.83 }, [{ hours: 30, paid: 84.9, tips: 300 }], { tipsShared: true }));
+  assert.ok(r.notes.some((n) => n.key === 'note.tipsShared'));
+});
+
+test('no step 4 answers leaves the math unchanged', () => {
+  const r = C.calculate(pa({ payType: 'hourly', rate: 7.25 }, [{ hours: 40, paid: 290 }]));
+  assert.equal(r.status, 'looksRight');
+  assert.equal(r.weeks[0].hours, 40);
+});

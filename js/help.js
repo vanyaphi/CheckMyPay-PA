@@ -30,15 +30,20 @@
         var details = r.details ? r.details[lang].map(function (line) {
           return '<li>' + esc(line) + '</li>';
         }).join('') : '';
+        // One row per organization: about | phone, address, hours | website link
         return '<li class="resource-card">' +
-          '<h3>' + esc(r.name[lang]) + '</h3>' +
-          '<p>' + esc(r.description[lang]) + '</p>' +
-          (details ? '<ul class="resource-details">' + details + '</ul>' : '') +
-          (r.phone ? '<p class="resource-phone"><a href="' + telLink(r.phone) + '">' + esc(r.phone) + '</a></p>' : '') +
-          '<div class="resource-foot">' +
-            '<a class="btn btn-gold btn-sm" href="' + esc(r.url) + '" target="_blank" rel="noopener">' +
-              esc(L.t('help.visit')) + '<span class="sr-only">: ' + esc(r.name[lang]) + '</span></a>' +
+          '<div class="resource-about">' +
+            '<h3>' + esc(r.name[lang]) + '</h3>' +
+            '<p>' + esc(r.description[lang]) + '</p>' +
             (r.checked ? '<p class="resource-checked">' + esc(L.t('help.checked', { date: L.dateLong(r.checked) })) + '</p>' : '') +
+          '</div>' +
+          '<div class="resource-info">' +
+            (r.phone ? '<p class="resource-phone"><a href="' + telLink(r.phone) + '">' + esc(r.phone) + '</a></p>' : '') +
+            (details ? '<ul class="resource-details">' + details + '</ul>' : '') +
+          '</div>' +
+          '<div class="resource-foot">' +
+            '<a class="resource-link" href="' + esc(r.url) + '" target="_blank" rel="noopener">' +
+              esc(L.t('help.visit')) + '<span class="sr-only">: ' + esc(r.name[lang]) + '</span></a>' +
           '</div>' +
         '</li>';
       }).join('');

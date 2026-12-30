@@ -258,11 +258,24 @@
       }
     }
 
+    // Step 4 answers (all optional). Unpaid breaks and off-the-clock minutes are
+    // added to every week's hours. Money taken out for uniforms, tools, or
+    // shortages is subtracted from what the worker kept, because those
+    // deductions can't push pay below what the law requires.
+    var extra = input.extra || {};
+    var extraHours = Math.round(((extra.addMinutes || 0) / 60) * 100) / 100;
+    var deduction = cents(extra.deduction || 0);
+    if (extraHours > 0) notes.push({ key: extraHours === 1 ? 'note.extraHour' : 'note.extraHours', vars: { hours: extraHours } });
+    if (deduction > 0) notes.push({ key: 'note.deduction', vars: { amount: deduction } });
+    if (tipped && extra.tipsShared) notes.push({ key: 'note.tipsShared', vars: {} });
+
     var total = 0;
-    var weeks = input.weeks.map(function (week, i) {
+    var weeks = input.weeks.map(function (entered, i) {
+      var week = Object.assign({}, entered, { hours: Math.round((entered.hours + extraHours) * 100) / 100 });
       var lines = [];
       var tips = week.tips || 0;
       var required;
+      if (extraHours > 0) lines.push({ key: extraHours === 1 ? 'math.extraHour' : 'math.extraHours', vars: { hours: extraHours } });
       if (input.payType === 'hourly') required = hourlyWeek(input.rate, week.hours, lines);
       else if (tipped) required = tippedWeek(input.rate, week.hours, tips, isTippedEmployee, lines);
       else if (input.payType === 'salary') required = salaryWeek(input.salary, week.hours, lines);
@@ -270,11 +283,21 @@
 
       // Shortfall = least owed - wages actually paid, never below zero.
       // Tips are never counted as wages paid here.
+      // Deductions for uniforms, tools, or shortages are allowed only down to
+      // minimum wage for every hour worked (for tipped workers: the cash wage
+      // owed). So they count only when they push pay below that floor.
+      var kept = Math.max(0, cents(week.paid - deduction));
       var gap = cents(required - week.paid);
+      if (deduction > 0) {
+        var floor = tipped ? required : hourlyWeek(v('minimumWage'), week.hours, []);
+        gap = Math.max(gap, cents(floor - kept));
+        if (!tipped) lines.push({ key: 'math.deductFloor', vars: { hours: week.hours, amount: floor } });
+      }
       var rounding = gap > 0 && gap < tolerance;
       var shortfall = gap >= tolerance ? gap : 0;
       lines.push({ key: 'math.required', vars: { amount: required } });
       lines.push({ key: tipped ? 'math.paidCash' : 'math.paid', vars: { amount: week.paid } });
+      if (deduction > 0) lines.push({ key: 'math.deducted', vars: { amount: deduction, paid: kept } });
       if (shortfall > 0) lines.push({ key: 'math.short', vars: { amount: shortfall } });
       else if (rounding) lines.push({ key: 'math.rounding', vars: { amount: gap } });
       else lines.push({ key: 'math.noShort', vars: {} });

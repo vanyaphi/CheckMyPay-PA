@@ -45,7 +45,8 @@
       shifts: [newShift()],
       shiftPay: {},          // { weekStart: { paid, tips } }
       weekStartDay: 1,       // Monday
-      tried: { 1: false, 2: false, 3: false }, // show "required" errors only after a try
+      tried: { 1: false, 2: false, 3: false, 4: false }, // show "required" errors only after a try
+      pending: null,         // the step 3 numbers, kept while step 4 is answered
       shiftWeekKeys: null,   // which workweeks are currently on screen
       result: null,          // what calculator.js returned
       resultFrom: 3,         // the step that produced the result
@@ -167,13 +168,14 @@
   function goTo(step) {
     state.step = step;
     showSummaryError(false);
-    [1, 2, 3].forEach(function (n) {
+    [1, 2, 3, 4].forEach(function (n) {
       byId('step-' + n).hidden = n !== step;
     });
     form.hidden = false;
     byId('result').hidden = true;
     byId('summary').hidden = true;
     if (step === 3) enterStep3();
+    if (step === 4) updateStep4();
     updateStepper();
     var title = byId('step-' + step).querySelector('.step-title');
     title.focus({ preventScroll: true });
@@ -186,7 +188,7 @@
   }
 
   function updateStepper() {
-    var showing = byId('result').hidden && byId('summary').hidden ? state.step : 4;
+    var showing = byId('result').hidden && byId('summary').hidden ? state.step : 5;
     document.querySelectorAll('#stepper li').forEach(function (li) {
       var n = +li.getAttribute('data-step');
       li.classList.toggle('is-current', n === showing);
@@ -194,8 +196,8 @@
       if (n === showing) li.setAttribute('aria-current', 'step');
       else li.removeAttribute('aria-current');
     });
-    byId('step-count').textContent = showing <= 3 ? t('step.of', { n: showing }) : '';
-    byId('step-count').hidden = showing > 3;
+    byId('step-count').textContent = showing <= 4 ? t('step.of', { n: showing }) : '';
+    byId('step-count').hidden = showing > 4;
   }
 
   // ------------------------------------------------------------ Step 1
@@ -516,7 +518,8 @@
     return { ok: ok, weeks: weeks, labels: labels, shifts: shifts };
   }
 
-  function calculate() {
+  // Step 3 "Next": check the hours and pay, keep them, and go to step 4.
+  function nextFromStep3() {
     state.tried[3] = true;
     var data = state.mode === 'weekly' ? collectWeekly() : collectShifts();
     if (!data.ok) {
@@ -524,10 +527,72 @@
       focusFirstError();
       return;
     }
-    var input = Object.assign({}, job(), pay(), { weeks: data.weeks });
+    state.pending = data;
+    goTo(4);
+  }
+
+  // ------------------------------------------------------------ Step 4
+
+  // Each yes/no question, and the box that opens under "yes" (if any).
+  var EXTRA_QUESTIONS = [
+    { name: 'breaks', input: 'breaksMin' },
+    { name: 'offclock', input: 'offclockMin' },
+    { name: 'deduct', input: 'deductAmt' },
+    { name: 'tipshare', input: null }
+  ];
+
+  function updateStep4() {
+    byId('tipshare-wrap').hidden = radio('payType') !== 'tipped';
+    EXTRA_QUESTIONS.forEach(function (q) {
+      if (q.input) byId('field-' + q.input).hidden = radio(q.name) !== 'yes';
+    });
+    if (state.tried[4]) validateStep4();
+  }
+
+  function validateStep4() {
+    var show = state.tried[4];
+    var ok = true;
+    EXTRA_QUESTIONS.forEach(function (q) {
+      if (q.name === 'tipshare' && radio('payType') !== 'tipped') return;
+      var answer = radio(q.name);
+      setGroupError(q.name, show && !answer ? 'err.choose' : null);
+      if (!answer) ok = false;
+      if (!q.input) return;
+      var err = null;
+      if (answer === 'yes') {
+        var n = C.toNumber(byId(q.input).value);
+        err = Number.isNaN(n) ? 'err.number' : C.validateAmount(n);
+        if (!err && n === 0) err = 'err.required';
+      }
+      setFieldError(q.input, show ? err : null);
+      if (err) ok = false;
+    });
+    return ok;
+  }
+
+  // What step 4 adds to the math: extra minutes a week, money taken out a week,
+  // and whether managers or owners take tips.
+  function extras() {
+    function amount(q, input) { return radio(q) === 'yes' ? (C.toNumber(byId(input).value) || 0) : 0; }
+    return {
+      addMinutes: amount('breaks', 'breaksMin') + amount('offclock', 'offclockMin'),
+      deduction: amount('deduct', 'deductAmt'),
+      tipsShared: radio('payType') === 'tipped' && radio('tipshare') === 'yes'
+    };
+  }
+
+  function calculate() {
+    state.tried[4] = true;
+    if (!validateStep4()) {
+      showSummaryError(true);
+      focusFirstError();
+      return;
+    }
+    var data = state.pending;
+    var input = Object.assign({}, job(), pay(), { weeks: data.weeks, extra: extras() });
     state.resultLabels = data.labels;
     state.resultShifts = data.shifts;
-    showResult(C.calculate(input), 3);
+    showResult(C.calculate(input), 4);
   }
 
   // ------------------------------------------------------------- Results
@@ -546,6 +611,26 @@
     updateStepper();
     byId('result-h').focus({ preventScroll: true });
     scrollToTop();
+    countUp(result.total);
+  }
+
+  // The amount owed counts up from $0 once, when the result first shows.
+  function countUp(total) {
+    var el = byId('result').querySelector('.result-amount');
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!el || !total || calm || !window.requestAnimationFrame) return;
+    var startTime = null;
+    var length = 900;
+    function frame(now) {
+      if (startTime === null) startTime = now;
+      var p = Math.min(1, (now - startTime) / length);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = L.money(p < 1 ? Math.round(total * eased * 100) / 100 : total);
+      if (p < 1 && el.isConnected) window.requestAnimationFrame(frame);
+    }
+    window.requestAnimationFrame(frame);
+    // Backup: always end on the exact amount, even if frames were paused.
+    window.setTimeout(function () { el.textContent = L.money(total); }, length + 150);
   }
 
   function weekTable(r) {
@@ -831,7 +916,11 @@
     var btn = e.target.closest('button');
     if (!btn) return;
     var action = btn.getAttribute('data-action');
-    if (action === 'next') return state.step === 1 ? nextFromStep1() : nextFromStep2();
+    if (action === 'next') {
+      if (state.step === 1) return nextFromStep1();
+      if (state.step === 2) return nextFromStep2();
+      return nextFromStep3();
+    }
     if (action === 'back') return goTo(state.step - 1);
     if (action === 'calculate') return calculate();
 
@@ -880,6 +969,8 @@
       if (state.tried[3]) collectShifts();
     } else if (el.id === 'rate' || el.id === 'salary') {
       if (state.tried[2]) validateStep2();
+    } else if (el.id === 'breaksMin' || el.id === 'offclockMin' || el.id === 'deductAmt') {
+      if (state.tried[4]) validateStep4();
     }
   });
 
@@ -888,6 +979,7 @@
     if (el.name === 'state' || el.name === 'workType' || el.name === 'contractor') updateStep1();
     if (el.name === 'payType' || el.name === 'flatKind') updateStep2();
     if (el.name === 'mode') setMode(el.value);
+    if (['breaks', 'offclock', 'deduct', 'tipshare'].indexOf(el.name) !== -1) updateStep4();
     if (el.id === 'week-start') {
       state.weekStartDay = +el.value;
       state.shiftWeekKeys = null;
@@ -921,10 +1013,11 @@
       if (state.tried[3] && state.mode === 'shifts') collectShifts();
     }
     if (state.step === 1 && state.tried[1]) validateStep1();
+    if (state.step === 4 && state.tried[4]) validateStep4();
     if (!byId('error-summary').hidden) showSummaryError(true);
     if (state.result) {
       // Week labels for shift entry are dates, which are written differently in each language.
-      if (state.resultFrom === 3) {
+      if (state.resultFrom >= 3) {
         state.resultLabels = state.mode === 'weekly'
           ? state.weeks.map(function (w, i) { return t('week.title', { n: i + 1 }); })
           : S.groupIntoWeeks(S.validateShifts(state.shifts.map(rawShift)), state.weekStartDay).map(weekLabel);
