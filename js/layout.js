@@ -232,12 +232,29 @@
 
   // ------------------------------------------------------ Filling words
 
+  // The site shows text in lowercase, but the name "CheckMyPay PA" keeps its
+  // capitals. Wrap each mention in a span that styles.css leaves as typed.
+  var BRAND = 'CheckMyPay PA';
+  function setText(el, text) {
+    if (text.indexOf(BRAND) === -1) { el.textContent = text; return; }
+    el.textContent = '';
+    text.split(BRAND).forEach(function (part, i) {
+      if (i > 0) {
+        var keep = document.createElement('span');
+        keep.className = 'keep-case';
+        keep.textContent = BRAND;
+        el.appendChild(keep);
+      }
+      if (part) el.appendChild(document.createTextNode(part));
+    });
+  }
+
   function applyText(scope) {
     var rootEl = scope || document;
     document.documentElement.lang = lang;
 
     rootEl.querySelectorAll('[data-i18n]').forEach(function (el) {
-      el.textContent = t(el.getAttribute('data-i18n'));
+      setText(el, t(el.getAttribute('data-i18n')));
     });
 
     // data-i18n-attr="aria-label:key;placeholder:key2"

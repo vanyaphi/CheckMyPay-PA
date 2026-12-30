@@ -879,6 +879,7 @@ fieldset.has-error .tile label { border-color: var(--error); }
 @media screen {
   body { text-transform: lowercase; }
   button { text-transform: lowercase; }
+  .brand-name, .footer-name, .keep-case { text-transform: none; }
   .stub-label, .stub-short, .faq-group-title, .stepper-count, .result-eyebrow, .toc-title {
     text-transform: lowercase; letter-spacing: normal;
   }
